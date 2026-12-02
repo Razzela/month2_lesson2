@@ -1,36 +1,83 @@
 import 'package:flutter/material.dart';
 
-class TelegramApp extends StatelessWidget {
+class TelegramApp extends StatefulWidget {
+  @override
+  State<TelegramApp> createState() => TelegramAppState();
+}
+
+class TelegramAppState extends State<TelegramApp> {
+  ThemeMode themeMode = ThemeMode.light;
+
+  void toggleTheme() {
+    setState(() {
+      themeMode = themeMode == ThemeMode.light
+          ? ThemeMode.dark
+          : ThemeMode.light;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+
+      themeMode: themeMode,
+
+      // Светлая тема
       theme: ThemeData(
         useMaterial3: true,
+        brightness: Brightness.light,
         scaffoldBackgroundColor: Colors.grey.shade200,
         colorSchemeSeed: Color(0xFF2AABEE),
         drawerTheme: DrawerThemeData(backgroundColor: Colors.white),
       ),
-      home: HomePage(),
+
+      // Темная тема
+      darkTheme: ThemeData(
+        useMaterial3: true,
+        brightness: Brightness.dark,
+        colorSchemeSeed: Color(0xFF2AABEE),
+      ),
+
+      home: HomePage(onToggleTheme: toggleTheme, themeMode: themeMode),
     );
   }
 }
 
 class HomePage extends StatelessWidget {
+  final VoidCallback onToggleTheme;
+  final ThemeMode themeMode;
+
+  const HomePage({
+    super.key,
+    required this.onToggleTheme,
+    required this.themeMode,
+  });
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text('Телеграм')),
       body: Center(child: Text('Чаты', style: TextStyle(fontSize: 24))),
-      drawer: DrawerApp(),
+      drawer: DrawerApp(onToggleTheme: onToggleTheme, themeMode: themeMode),
     );
   }
 }
 
 class DrawerApp extends StatelessWidget {
+  final VoidCallback onToggleTheme;
+  final ThemeMode themeMode;
+
+  const DrawerApp({
+    super.key,
+    required this.onToggleTheme,
+    required this.themeMode,
+  });
+
   @override
   Widget build(BuildContext context) {
     final telegramBlue = Color(0xFF2AABEE);
+
     return Drawer(
       child: ListView(
         padding: EdgeInsets.all(8),
@@ -57,38 +104,69 @@ class DrawerApp extends StatelessWidget {
               ],
             ),
           ),
+
           drawerItem(
             context,
             icon: Icons.chat,
-            title: 'Чаты  ',
+            title: 'Чаты',
             onTap: () => Navigator.pop(context),
           ),
-          drawerItem(context,
-           icon: Icons.call,
-            title: 'Звонки', 
-            onTap: (){
-              Navigator.push(context,
-               MaterialPageRoute(builder: (_)=>CallPage()));
-            }),
 
-            drawerItem(context,
-           icon: Icons.person_2,
-            title: 'Контакты', 
-            onTap: (){
-              Navigator.push(context,
-               MaterialPageRoute(builder: (_)=>ContactPage()));
-            }),
-            Divider(),
-            drawerItem(context,
-           icon: Icons.settings,
-            title: 'Настройки', 
-            onTap: (){
-            }),
-            drawerItem(context,
-           icon: Icons.help,
-            title: 'Служба поддержки', 
-            onTap: (){
-            })
+          drawerItem(
+            context,
+            icon: Icons.call,
+            title: 'Звонки',
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => CallPage()),
+              );
+            },
+          ),
+
+          drawerItem(
+            context,
+            icon: Icons.person_2,
+            title: 'Контакты',
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => ContactPage()),
+              );
+            },
+          ),
+
+          Divider(),
+
+          drawerItem(
+            context,
+            icon: Icons.settings,
+            title: 'Настройки',
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => SettingsPage()),
+              );
+            },
+          ),
+
+          drawerItem(
+            context,
+            icon: Icons.help,
+            title: 'Служба поддержки',
+            onTap: () {},
+          ),
+
+          Divider(),
+
+          SwitchListTile(
+            secondary: Icon(Icons.dark_mode),
+            title: Text('Тёмная тема'),
+            value: themeMode == ThemeMode.dark,
+            onChanged: (value) {
+              onToggleTheme();
+            },
+          ),
         ],
       ),
     );
@@ -101,10 +179,9 @@ class DrawerApp extends StatelessWidget {
     required VoidCallback onTap,
   }) {
     return ListTile(
-      leading: Icon(icon, color: Colors.black),
+      leading: Icon(icon),
       title: Text(title),
       onTap: onTap,
-
       horizontalTitleGap: 8,
     );
   }
@@ -122,7 +199,6 @@ class CallPage extends StatelessWidget {
   }
 }
 
-
 class ContactPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -135,5 +211,14 @@ class ContactPage extends StatelessWidget {
   }
 }
 
-
-
+class SettingsPage extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('Настройки')),
+      body: Center(
+        child: Text('Настройки приложения', style: TextStyle(fontSize: 24)),
+      ),
+    );
+  }
+}
